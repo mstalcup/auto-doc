@@ -1,0 +1,72 @@
+name: 'auto-doc'
+description: 'Automatically update or generate documentation when code changes, using LLMs'
+author: 'mstalcup'
+
+branding:
+  icon: 'book-open'
+  color: 'blue'
+
+inputs:
+  mode:
+    description: >
+      Documentation mode(s) to run. Options:
+        - "user-facing"   — End-user guide (markdown)
+        - "technical"     — Technical/API reference (markdown)
+        - "architecture"  — Architecture overview (markdown)
+        - "all"           — Run all three modes
+    required: false
+    default: 'all'
+
+  openai-api-key:
+    description: 'OpenAI API key used for LLM calls'
+    required: true
+
+  openai-model:
+    description: 'OpenAI model to use (e.g. gpt-4o, gpt-4-turbo)'
+    required: false
+    default: 'gpt-4o'
+
+  docs-directory:
+    description: 'Directory where documentation files will be written'
+    required: false
+    default: 'docs'
+
+  skip-threshold:
+    description: >
+      Minimum number of changed lines required to trigger a documentation update.
+      Set to 0 to always update documentation.
+    required: false
+    default: '10'
+
+  commit-docs:
+    description: 'Whether to commit and push updated documentation automatically'
+    required: false
+    default: 'true'
+
+  commit-message:
+    description: 'Commit message used when committing documentation updates'
+    required: false
+    default: 'docs: auto-update documentation [skip ci]'
+
+  github-token:
+    description: >
+      GitHub token used to push documentation commits. Pass
+      ${{ secrets.GITHUB_TOKEN }} explicitly from your workflow.
+      Required when commit-docs is true.
+    required: false
+
+  max-files-context:
+    description: 'Maximum number of changed files to include in LLM context (avoids token limits)'
+    required: false
+    default: '20'
+
+outputs:
+  docs-updated:
+    description: 'Set to "true" if documentation was updated and committed, "false" otherwise'
+
+  modes-updated:
+    description: 'Comma-separated list of documentation modes that were updated'
+
+runs:
+  using: 'node20'
+  main: 'dist/bundle/index.js'
