@@ -1,0 +1,55 @@
+name: Auto-update Documentation
+
+on:
+  push:
+    branches:
+      - main
+    # Only run when non-doc source files change
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - '.github/**'
+
+  # Allow manual triggering with a choice of documentation mode
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Documentation mode to run'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - user-facing
+          - technical
+          - architecture
+
+permissions:
+  contents: write   # Required to commit documentation back to the repository
+
+jobs:
+  update-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Fetch enough history to compare SHAs
+          fetch-depth: 2
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run auto-doc
+        uses: mstalcup/auto-doc@main
+        with:
+          # --- Required ---
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+
+          # --- Optional (shown with defaults) ---
+          mode: ${{ inputs.mode || 'all' }}
+          openai-model: gpt-4o
+          docs-directory: docs
+          skip-threshold: '10'
+          commit-docs: 'true'
+          commit-message: 'docs: auto-update documentation [skip ci]'
+          max-files-context: '20'
+          github-token: ${{ secrets.GITHUB_TOKEN }}

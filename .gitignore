@@ -1,0 +1,10 @@
+node_modules/
+# Ignore intermediate TypeScript compilation output but keep the final bundle
+dist/*
+!dist/bundle/
+dist/bundle/*
+!dist/bundle/index.js
+coverage/
+.env
+.env.local
+*.log
